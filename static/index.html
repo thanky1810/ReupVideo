@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Douyin Video Reup Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        .card h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button-group button {
+            flex: 1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 24px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-box .label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-processing {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-pending {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: loading 1.4s infinite;
+        }
+
+        @keyframes loading {
+
+            0%,
+            100% {
+                opacity: 0.2;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            font-size: 13px;
+            cursor: pointer;
+            color: #999;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-close {
+            float: right;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 5px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons button {
+            padding: 5px 10px;
+            font-size: 11px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Douyin Video Reup Tool</h1>
+            <p>Automatically download, process, and publish videos</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- Sidebar: Add Account & Controls -->
+            <div class="card">
+                <h2>📱 Account Management</h2>
+
+                <div class="form-group">
+                    <label>Douyin Profile URL</label>
+                    <input type="text" id="accountUrl" placeholder="https://www.douyin.com/@username">
+                </div>
+
+                <button onclick="addAccount()">Add Account</button>
+
+                <h2 style="margin-top: 30px;">📊 Monitored Accounts</h2>
+                <div id="accountList" class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accountTableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2 style="margin-top: 30px;">⚙️ Quick Actions</h2>
+                <button onclick="checkAllAccounts()" style="width: 100%; margin-bottom: 10px;">Check All
+                    Accounts</button>
+                <button class="secondary" onclick="refreshAllData()" style="width: 100%;">Refresh Stats</button>
+            </div>
+
+            <!-- Main Content: Statistics & Videos -->
+            <div class="card">
+                <h2>📈 Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span class="number" id="statTotalVideos">0</span>
+                        <span class="label">Total Videos</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="number" id="statCompleted">0</span>
+                        <span class="label">Completed</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="number" id="statProcessing">0</span>
+                        <span class="label">Processing</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="number" id="statFailed">0</span>
+                        <span class="label">Failed</span>
+                    </div>
+                </div>
+
+                <h2>🎥 Recent Videos</h2>
+                <div id="videoList" class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Status</th>
+                                <th>Progress</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="videoTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full Width: Video Details Tab -->
+        <div class="card">
+            <div class="tabs">
+                <button class="tab-button active" onclick="switchTab('videoDetails')">Video Details</button>
+                <button class="tab-button" onclick="switchTab('publishing')">Publishing</button>
+                <button class="tab-button" onclick="switchTab('settings')">Settings</button>
+            </div>
+
+            <div id="videoDetails" class="tab-content active">
+                <h2>Selected Video Details</h2>
+                <div id="videoDetailsContent" class="empty-state">
+                    Select a video from the list to view details
+                </div>
+            </div>
+
+            <div id="publishing" class="tab-content">
+                <h2>Publish Video</h2>
+                <div class="form-group">
+                    <label>Select Platforms</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="platformTiktok" checked>
+                            <label for="platformTiktok">TikTok</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="platformFacebook" checked>
+                            <label for="platformFacebook">Facebook</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="platformYoutube" checked>
+                            <label for="platformYoutube">YouTube</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Schedule Publishing (Optional)</label>
+                    <input type="datetime-local" id="publishSchedule">
+                </div>
+
+                <button onclick="publishVideo()" style="width: 100%;">Publish Now</button>
+            </div>
+
+            <div id="settings" class="tab-content">
+                <h2>Application Settings</h2>
+                <div class="form-group">
+                    <label>API Credentials</label>
+                    <textarea id="credentials" placeholder="Paste your API credentials JSON here">{}</textarea>
+                </div>
+                <button onclick="saveSettings()" style="width: 100%;">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="alertContainer" style="position: fixed; top: 20px; right: 20px; max-width: 300px; z-index: 2000;"></div>
+
+    <script>
+        let selectedVideoId = null;
+        const API_BASE = '/api';
+
+        // Initialize
+        function init() {
+            loadAccounts();
+            loadStats();
+            loadVideos();
+            setInterval(loadStats, 5000);
+            setInterval(loadVideos, 5000);
+        }
+
+        // Alert helper
+        function showAlert(message, type = 'info') {
+            const id = Math.random();
+            const html = `<div class="alert alert-${type}">${message}</div>`;
+            const container = document.getElementById('alertContainer');
+            const el = document.createElement('div');
+            el.id = `alert-${id}`;
+            el.innerHTML = html;
+            container.appendChild(el);
+
+            setTimeout(() => {
+                el.remove();
+            }, 5000);
+        }
+
+        // Account Management
+        async function addAccount() {
+            const url = document.getElementById('accountUrl').value.trim();
+            if (!url) {
+                showAlert('Please enter a URL', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/accounts?url=${encodeURIComponent(url)}&platform=douyin`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    showAlert('Account added successfully', 'success');
+                    document.getElementById('accountUrl').value = '';
+                    loadAccounts();
+                } else {
+                    const data = await response.json();
+                    showAlert(data.detail || 'Failed to add account', 'error');
+                }
+            } catch (e) {
+                showAlert(`Error: ${e.message}`, 'error');
+            }
+        }
+
+        async function loadAccounts() {
+            try {
+                const response = await fetch(`${API_BASE}/accounts`);
+                const accounts = await response.json();
+
+                const tbody = document.getElementById('accountTableBody');
+                tbody.innerHTML = '';
+
+                if (accounts.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="empty-state">No accounts yet</td></tr>';
+                    return;
+                }
+
+                accounts.forEach(account => {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td>${account.username}</td>
+                        <td><span class="status-badge status-${account.enabled ? 'completed' : 'failed'}">${account.enabled ? 'Active' : 'Disabled'}</span></td>
+                        <td class="action-buttons">
+                            <button onclick="checkAccount(${account.id})">Check</button>
+                            <button class="secondary" onclick="deleteAccount(${account.id})">Delete</button>
+                        </td>
+                    `;
+                });
+            } catch (e) {
+                showAlert(`Error loading accounts: ${e.message}`, 'error');
+            }
+        }
+
+        async function checkAccount(accountId) {
+            try {
+                const response = await fetch(`${API_BASE}/accounts/${accountId}/check`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                showAlert(`Found ${data.new_videos_count} new videos`, 'info');
+                loadVideos();
+            } catch (e) {
+                showAlert(`Error: ${e.message}`, 'error');
+            }
+        }
+
+        async function checkAllAccounts() {
+            try {
+                const response = await fetch(`${API_BASE}/accounts`);
+                const accounts = await response.json();
+
+                for (const account of accounts) {
+                    await fetch(`${API_BASE}/accounts/${account.id}/check`, {
+                        method: 'POST'
+                    });
+                }
+
+                showAlert('Checked all accounts', 'success');
+                loadVideos();
+            } catch (e) {
+                showAlert(`Error: ${e.message}`, 'error');
+            }
+        }
+
+        async function deleteAccount(accountId) {
+            if (!confirm('Delete this account?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/accounts/${accountId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showAlert('Account deleted', 'success');
+                    loadAccounts();
+                }
+            } catch (e) {
+                showAlert(`Error: ${e.message}`, 'error');
+            }
+        }
+
+        // Video Management
+        async function loadVideos() {
+            try {
+                const response = await fetch(`${API_BASE}/videos`);
+                const videos = await response.json();
+
+                const tbody = document.getElementById('videoTableBody');
+                tbody.innerHTML = '';
+
+                if (videos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No videos yet</td></tr>';
+                    return;
+                }
+
+                videos.slice(0, 10).forEach(video => {
+                    const row = tbody.insertRow();
+                    row.style.cursor = 'pointer';
+                    row.onclick = () => selectVideo(video.id);
+
+                    row.innerHTML = `
+                        <td>#${video.id}</td>
+                        <td><span class="status-badge status-${video.status}">${video.status}</span></td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${video.progress}%"></div>
+                            </div>
+                            <small>${video.progress}%</small>
+                        </td>
+                        <td class="action-buttons">
+                            <button onclick="event.stopPropagation(); processVideo(${video.id})">Process</button>
+                            <button class="secondary" onclick="event.stopPropagation(); deleteVideo(${video.id})">Delete</button>
+                        </td>
+                    `;
+                });
+            } catch (e) {
+                console.error('Error loading videos:', e);
+            }
+        }
+
+        async function selectVideo(videoId) {
+            selectedVideoId = videoId;
+            try {
+                const response = await fetch(`${API_BASE}/videos/${videoId}`);
+                const video = await response.json();
+
+                const content = `
+                    <div style="text-align: left;">
+                        <h3 style="margin-bottom: 15px;">#${video.id}</h3>
+                        <p><strong>Status:</strong> <span class="status-badge status-${video.status}">${video.status}</span></p>
+                        <p><strong>Progress:</strong> ${video.progress}%</p>
+                        ${video.title_vi ? `<p><strong>Title:</strong> ${video.title_vi}</p>` : ''}
+                        ${video.transcript_vi ? `<p><strong>Transcript:</strong> ${video.transcript_vi.substring(0, 200)}...</p>` : ''}
+                        ${video.hashtags ? `<p><strong>Hashtags:</strong> ${video.hashtags}</p>` : ''}
+                        ${video.error_message ? `<p style="color: red;"><strong>Error:</strong> ${video.error_message}</p>` : ''}
+                    </div>
+                `;
+
+                document.getElementById('videoDetailsContent').innerHTML = content;
+            } catch (e) {
+                showAlert(`Error: ${e.message}`, 'error');
+            }
+        }
+
+        async function processVideo(videoId) {
+            try {
+                const response = await fetch(`${API_BASE}/videos/${videoId}/process`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    showAlert('Processing started', 'info');
+                    loadVideos();
+                }
+            } catch (e) {
+                showAlert(`Error: ${e.message}`, 'error');
+            }
+        }
+
+        async function deleteVideo(videoId) {
+            if (!confirm('Delete this video?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/videos/${videoId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showAlert('Video deleted', 'success');
+                    loadVideos();
+                }
+            } catch (e) {
+                showAlert(`Error: ${e.message}`, 'error');
+            }
+        }
+
+        async function publishVideo() {
+            if (!selectedVideoId) {
+                showAlert('Select a video first', 'error');
+                return;
+            }
+
+            const platforms = [];
+            if (document.getElementById('platformTiktok').checked) platforms.push('tiktok');
+            if (document.getElementById('platformFacebook').checked) platforms.push('facebook');
+            if (document.getElementById('platformYoutube').checked) platforms.push('youtube');
+
+            if (platforms.length === 0) {
+                showAlert('Select at least one platform', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `${API_BASE}/videos/${selectedVideoId}/publish?platforms=${platforms.join(',')}`,
+                    { method: 'POST' }
+                );
+
+                if (response.ok) {
+                    showAlert('Publishing started', 'success');
+                }
+            } catch (e) {
+                showAlert(`Error: ${e.message}`, 'error');
+            }
+        }
+
+        // Statistics
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/stats`);
+                const stats = await response.json();
+
+                document.getElementById('statTotalVideos').textContent = stats.total_videos;
+                document.getElementById('statCompleted').textContent = stats.completed_videos;
+                document.getElementById('statProcessing').textContent = stats.processing_videos;
+                document.getElementById('statFailed').textContent = stats.failed_videos;
+            } catch (e) {
+                console.error('Error loading stats:', e);
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Utilities
+        function refreshAllData() {
+            loadAccounts();
+            loadStats();
+            loadVideos();
+        }
+
+        function saveSettings() {
+            showAlert('Settings saved (mock)', 'success');
+        }
+
+        // Start application
+        init();
+    </script>
+</body>
+
+</html>
